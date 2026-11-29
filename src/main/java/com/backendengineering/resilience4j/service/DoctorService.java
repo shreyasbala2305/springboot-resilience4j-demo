@@ -53,7 +53,10 @@ public class DoctorService {
         return doctorServiceClient.getDoctor(doctorId, delayMs);
     }
     
-    @CircuitBreaker(name = "doctorServiceCircuitBreaker")
+    @CircuitBreaker(
+            name = "doctorServiceCircuitBreaker",
+            fallbackMethod = "doctorServiceFallback"
+    )
     public DoctorResponse getDoctorWithControlledFailure(
             Long doctorId,
             boolean shouldFail
@@ -61,6 +64,23 @@ public class DoctorService {
         return doctorServiceClient.getDoctorWithFailure(
                 doctorId,
                 shouldFail
+        );
+    }
+
+    private DoctorResponse doctorServiceFallback(
+            Long doctorId,
+            boolean shouldFail,
+            Throwable exception
+    ) {
+        System.out.println(
+                "Fallback triggered: " + exception.getMessage()
+        );
+
+        return new DoctorResponse(
+                doctorId,
+                "Doctor temporarily unavailable",
+                "UNKNOWN",
+                "TEMPORARILY_UNAVAILABLE"
         );
     }
 }
