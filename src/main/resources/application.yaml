@@ -43,6 +43,13 @@ resilience4j:
         max-concurrent-calls: 2
         max-wait-duration: 0
 
+  ratelimiter:
+    instances:
+      doctorSearchRateLimiter:
+        limit-for-period: 3
+        limit-refresh-period: 10s
+        timeout-duration: 0
+
 management:
   endpoints:
     web:

@@ -61,4 +61,11 @@ public class DoctorController {
     ) {
         return doctorService.getDoctorWithBulkhead(doctorId, delayMs);
     }
+
+    @GetMapping("/{doctorId}/rate-limiter/test")
+    public DoctorResponse testRateLimiter(
+            @PathVariable Long doctorId
+    ) {
+        return doctorService.searchDoctor(doctorId);
+    }
 }

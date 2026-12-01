@@ -9,6 +9,7 @@ import io.github.resilience4j.retry.annotation.Retry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
@@ -114,4 +115,34 @@ public class DoctorService {
                 "TEMPORARILY_UNAVAILABLE"
         );
         }
+
+        @RateLimiter(
+        name = "doctorSearchRateLimiter",
+        fallbackMethod = "rateLimiterFallback"
+)
+public DoctorResponse searchDoctor(Long doctorId) {
+
+    return new DoctorResponse(
+            doctorId,
+            "Dr. Sharma",
+            "Cardiology",
+            "AVAILABLE"
+    );
+}
+
+private DoctorResponse rateLimiterFallback(
+        Long doctorId,
+        Throwable exception
+) {
+    System.out.println(
+            "RateLimiter fallback: " + exception.getMessage()
+    );
+
+    return new DoctorResponse(
+            doctorId,
+            "Doctor search limit exceeded",
+            "UNKNOWN",
+            "RATE_LIMIT_EXCEEDED"
+    );
+}
 }
