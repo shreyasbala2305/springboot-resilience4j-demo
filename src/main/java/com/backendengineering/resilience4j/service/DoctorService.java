@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import io.github.resilience4j.retry.annotation.Retry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 
 @Service
@@ -21,6 +22,9 @@ public class DoctorService {
 
     @Retry(name = "doctorServiceRetry")
     @TimeLimiter(name = "doctorService")
+    @Bulkhead(
+        name = "doctorServiceBulkhead",
+        type = Bulkhead.Type.SEMAPHORE)
     public CompletionStage<DoctorResponse> getDoctor(
             Long doctorId,
             long delayMs
@@ -83,4 +87,31 @@ public class DoctorService {
                 "TEMPORARILY_UNAVAILABLE"
         );
     }
+
+    @Bulkhead(
+        name = "doctorServiceBulkhead",
+        type = Bulkhead.Type.SEMAPHORE,
+        fallbackMethod = "bulkheadFallback"
+        )
+        public DoctorResponse getDoctorWithBulkhead(
+                Long doctorId,
+                long delayMs
+        ) {
+        return doctorServiceClient.getDoctor(doctorId, delayMs);
+        }
+
+        private DoctorResponse bulkheadFallback(
+                Long doctorId,
+                long delayMs,
+                Throwable exception
+        ) {
+        System.out.println("Bulkhead fallback: " + exception.getMessage());
+
+        return new DoctorResponse(
+                doctorId,
+                "Doctor service is busy",
+                "UNKNOWN",
+                "TEMPORARILY_UNAVAILABLE"
+        );
+        }
 }

@@ -53,4 +53,12 @@ public class DoctorController {
                 shouldFail
         );
     }
+
+    @GetMapping("/{doctorId}/bulkhead/test")
+    public DoctorResponse testBulkhead(
+            @PathVariable Long doctorId,
+            @RequestParam(defaultValue = "5000") long delayMs
+    ) {
+        return doctorService.getDoctorWithBulkhead(doctorId, delayMs);
+    }
 }

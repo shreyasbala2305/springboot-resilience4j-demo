@@ -37,6 +37,12 @@ resilience4j:
         permitted-number-of-calls-in-half-open-state: 2
         automatic-transition-from-open-to-half-open-enabled: true
 
+  bulkhead:
+    instances:
+      doctorServiceBulkhead:
+        max-concurrent-calls: 2
+        max-wait-duration: 0
+
 management:
   endpoints:
     web:
